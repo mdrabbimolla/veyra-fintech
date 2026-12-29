@@ -1,18 +1,31 @@
 # VEYRA Android
 
-Android account app prototype for the VEYRA brand.
+VEYRA is an Android account application prototype. It currently supports account registration and account-management flows. It is not a bank, licensed wallet, or payment service.
 
-## Current Android features
-- Firebase Authentication email/password registration and sign-in
-- Email verification message and verification status check
+## Implemented in the Android app
+- Firebase email/password registration and sign-in
+- Email verification link delivery and verification status check
+- Resend verification email
 - Password reset email
-- Encrypted local five-digit app PIN
-- Signed-in account screen with wallet status clearly marked as not activated
+- Encrypted local five-digit app unlock PIN
+- Dashboard with verified account and wallet-not-activated status
+- Activity screen that clearly shows there are no transactions
+- Profile display-name update
+- Change local app PIN
+- Sign out
 
-## Important limitations
-This app does not hold money, show a real balance, or send/receive funds. Firebase email verification uses a verification link, not a numeric OTP. Enable Email/Password sign-in and the email verification template in Firebase Console for project `veyra-81553`. Configure the authorized domains and review Firebase security settings before public release.
+## Firebase setup
+Firebase project: `veyra-81553`
 
-Real-money services require regulated partners, compliance/KYC operations, security and privacy review, and applicable approvals. Do not represent this prototype as a licensed wallet or financial service.
+In Firebase Console, enable **Authentication > Sign-in method > Email/Password** and configure the email verification and password reset templates. Firebase email verification uses a link, not a numeric OTP.
+
+The Android app uses the Firebase configuration in `app/google-services.json`. Keep the Firebase project settings and authorized domains reviewed before any public release. Do not commit service-account private keys or other server credentials.
+
+## Security and financial-service limitations
+- The five-digit PIN is a local device app-lock PIN stored encrypted with Android Keystore. It is not the Firebase account password and is not a server-side financial authentication factor.
+- The current app does not hold money, create a real wallet balance, send or receive funds, process payments, or maintain transaction records.
+- A real-money wallet requires a regulated banking/payment partner, appropriate Bangladesh regulatory approvals, KYC/AML processes, secure backend ledger, fraud monitoring, privacy and security review, and independent testing. Do not use this prototype to accept customer funds.
+- The backend directory contains an earlier API prototype and is not connected to the current Android app. Do not deploy it as a production financial backend.
 
 ## Build
-GitHub Actions builds a debug APK with JDK 17 and Android SDK 35. The Firebase Android configuration is stored at `app/google-services.json`.
+GitHub Actions builds a debug APK with JDK 17 and Android SDK 35. The artifact is published by the Android workflow after a successful build. A debug APK is for testing, not public production distribution.
