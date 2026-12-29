@@ -15,6 +15,10 @@ from sqlalchemy import Boolean, DateTime, Integer, String, Text, select, create_
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./veyra_dev.db")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgres://"):]
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgresql://"): ]
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 OTP_SECRET = os.getenv("OTP_SECRET", "")
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
@@ -90,7 +94,8 @@ def create_otp(db, email, purpose, payload=""):
     return code
 def consume_otp(db, email, purpose, code):
     challenge = db.scalar(select(OtpChallenge).where(OtpChallenge.email == email, OtpChallenge.purpose == purpose, OtpChallenge.consumed == False).order_by(OtpChallenge.created_at.desc()))
-    if not challenge or challenge.expires_at < now() or challenge.attempts >= 5:
+    expiry = challenge.expires_at.replace(tzinfo=timezone.utc) if challenge and challenge.expires_at.tzinfo is None else (challenge.expires_at if challenge else now())
+    if not challenge or expiry < now() or challenge.attempts >= 5:
         raise HTTPException(400, "Code expired or invalid. Request a new code.")
     challenge.attempts += 1
     if not hmac.compare_digest(challenge.code_hash, otp_hash(email, purpose, code)):
