@@ -15,3 +15,7 @@ This is a non-production prototype. It does not connect to a bank, MFS, PSP, pay
 
 ## Build
 Run `gradle assembleDebug` with JDK 17 and Android SDK installed, or use the included GitHub Actions workflow.
+
+
+## CI verification
+The GitHub Actions workflow installs Android SDK packages explicitly, builds the debug APK, verifies the output file, and uploads it as a workflow artifact.
