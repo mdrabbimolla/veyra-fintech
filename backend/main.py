@@ -123,7 +123,7 @@ class RegisterBody(BaseModel):
     password: str = Field(min_length=10, max_length=128)
 class VerifyBody(BaseModel):
     email: EmailStr
-    code: str = Field(pattern=r"^\\d{6}$")
+    code: str = Field(pattern=r"^\d{6}$")
 class LoginBody(BaseModel):
     email: EmailStr
     password: str
