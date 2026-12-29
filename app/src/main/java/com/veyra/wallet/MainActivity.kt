@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { LOGIN, REGISTER, VERIFY_EMAIL, FORGOT, CREATE_PIN, CONFIRM_PIN, UNLOCK, HOME, ACTIVITY, PROFILE, CHANGE_PIN }
+private enum class Screen { LOGIN, REGISTER, VERIFY_EMAIL, FORGOT, CREATE_PIN, CONFIRM_PIN, UNLOCK, HOME, SERVICES, ACTIVITY, PROFILE, CHANGE_PIN, HELP }
 
 @Composable
 private fun VeyraApp(pinStore: SecureTokenStore) {
@@ -100,9 +100,11 @@ private fun VeyraApp(pinStore: SecureTokenStore) {
                         Screen.CONFIRM_PIN -> "Confirm your PIN"
                         Screen.UNLOCK -> "Unlock VEYRA"
                         Screen.HOME -> "Welcome" + if (displayName.isBlank()) "" else ", $displayName"
+                        Screen.SERVICES -> "Services"
                         Screen.ACTIVITY -> "Activity"
                         Screen.PROFILE -> "Account settings"
                         Screen.CHANGE_PIN -> "Change app PIN"
+                        Screen.HELP -> "Help & support"
                         else -> "Welcome back"
                     },
                     color = Ink, fontSize = 29.sp, fontWeight = FontWeight.Bold
@@ -170,14 +172,40 @@ private fun VeyraApp(pinStore: SecureTokenStore) {
                         TextButton(onClick = { signOut() }) { Text("Sign out") }
                     }
                     Screen.HOME -> {
-                        DarkCard("Your VEYRA account", "Email verified. Your account is active for sign-in.")
-                        InfoCard("Account", auth.currentUser?.email.orEmpty(), "Verified email address")
-                        InfoCard("Wallet status", "Not activated", "No real balance or transactions are stored.")
-                        Text("Quick access", color = Muted, fontWeight = FontWeight.SemiBold)
-                        PrimaryButton("View activity", false) { screen = Screen.ACTIVITY; message = "" }
-                        OutlinedButton(onClick = { profileName = displayName; screen = Screen.PROFILE; message = "" }, modifier = Modifier.fillMaxWidth()) { Text("Account settings") }
-                        Text("Money services are not enabled. Real-money features require regulated partners, security checks and applicable approvals.", color = Muted, fontSize = 12.sp)
-                        OutlinedButton(onClick = { signOut() }, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
+                        DarkCard("Your VEYRA account", "Your email is verified. Your account sign-in is active.")
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SmallStatCard("ACCOUNT", "Verified", Modifier.weight(1f))
+                            SmallStatCard("WALLET", "Not active", Modifier.weight(1f))
+                        }
+                        Text("Explore VEYRA", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("Choose a section to manage your account or view available services.", color = Muted, fontSize = 13.sp)
+                        PrimaryButton("All services", false) { screen = Screen.SERVICES; message = "" }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { screen = Screen.ACTIVITY; message = "" }, modifier = Modifier.weight(1f)) { Text("Activity") }
+                            OutlinedButton(onClick = { profileName = displayName; screen = Screen.PROFILE; message = "" }, modifier = Modifier.weight(1f)) { Text("My profile") }
+                        }
+                        InfoCard("Signed-in account", auth.currentUser?.email.orEmpty(), "Verified email address")
+                        DarkCard("Wallet activation", "A real wallet balance will appear only after a regulated financial partner has activated the service. VEYRA does not show a sample balance.")
+                        OutlinedButton(onClick = { screen = Screen.HELP; message = "" }, modifier = Modifier.fillMaxWidth()) { Text("Help & service information") }
+                        TextButton(onClick = { signOut() }) { Text("Sign out") }
+                    }
+                    Screen.SERVICES -> {
+                        Text("Financial services are listed transparently. No simulated payments or balances are shown.", color = Muted, fontSize = 13.sp)
+                        ServiceCard("Cash in", "Add money through an authorized provider", false)
+                        ServiceCard("Cash out", "Withdraw through an authorized provider", false)
+                        ServiceCard("Mobile recharge", "Operator integration is not connected", false)
+                        ServiceCard("Utility bills", "Bill-payment provider is not connected", false)
+                        ServiceCard("Bank services", "Banking partner integration is not connected", false)
+                        DarkCard("Not available yet", "These services cannot process real transactions until VEYRA has contracted providers, completed security checks and obtained applicable approvals. This app does not accept or hold customer funds.")
+                        OutlinedButton(onClick = { screen = Screen.HOME; message = "" }, modifier = Modifier.fillMaxWidth()) { Text("Back to home") }
+                    }
+                    Screen.HELP -> {
+                        DarkCard("VEYRA support", "Your account is active for sign-in. Financial services are not yet enabled.")
+                        InfoCard("Account access", "Available", "Registration, email verification, sign-in and password reset use Firebase Authentication.")
+                        InfoCard("App security", "5-digit PIN", "Your app unlock PIN is encrypted on this device. It is separate from your account password.")
+                        InfoCard("Payments", "Not enabled", "Do not send money to VEYRA or treat this app as a live wallet.")
+                        Text("For account access problems, use Forgot password on the sign-in screen. For a lost device, sign out of your Google/Firebase account where possible and contact the project owner before using the app on another device.", color = Muted, fontSize = 13.sp)
+                        OutlinedButton(onClick = { screen = Screen.HOME }, modifier = Modifier.fillMaxWidth()) { Text("Back to home") }
                     }
                     Screen.ACTIVITY -> {
                         DarkCard("No transactions yet", "VEYRA does not currently send, receive, or store money.")
@@ -230,15 +258,39 @@ private fun VeyraApp(pinStore: SecureTokenStore) {
                     }
                 }
                 if (message.isNotBlank()) Text(message, color = if (message.contains("sent", true) || message.contains("updated", true)) Teal else ErrorRed, fontSize = 13.sp)
-                if (screen == Screen.HOME || screen == Screen.ACTIVITY || screen == Screen.PROFILE) {
+                if (screen == Screen.HOME || screen == Screen.SERVICES || screen == Screen.ACTIVITY || screen == Screen.PROFILE || screen == Screen.HELP) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         TextButton(onClick = { screen = Screen.HOME; message = "" }) { Text("Home") }
+                        TextButton(onClick = { screen = Screen.SERVICES; message = "" }) { Text("Services") }
                         TextButton(onClick = { screen = Screen.ACTIVITY; message = "" }) { Text("Activity") }
                         TextButton(onClick = { profileName = displayName; screen = Screen.PROFILE; message = "" }) { Text("Profile") }
                     }
                 }
                 Text("VEYRA is currently an account app only. No money transfer, stored wallet balance, or payment service is available.", color = Muted, fontSize = 11.sp)
             }
+        }
+    }
+}
+
+@Composable
+private fun SmallStatCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            Text(value, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun ServiceCard(title: String, detail: String, enabled: Boolean) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(detail, color = Muted, fontSize = 12.sp)
+            }
+            Text(if (enabled) "Available" else "Coming later", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
