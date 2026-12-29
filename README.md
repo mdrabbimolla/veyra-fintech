@@ -1,21 +1,18 @@
 # VEYRA Android
 
-Initial Android prototype for the VEYRA digital wallet concept.
+Android account app prototype for the VEYRA brand.
 
-## Current scope
-- Android-native Jetpack Compose UI
-- Demo wallet dashboard and demo balance
-- Demo transaction history
-- Demo send-money interaction (no transfer occurs)
-- Profile placeholder
-- GitHub Actions workflow to build a debug APK
+## Current Android features
+- Firebase Authentication email/password registration and sign-in
+- Email verification message and verification status check
+- Password reset email
+- Encrypted local five-digit app PIN
+- Signed-in account screen with wallet status clearly marked as not activated
 
-## Important
-This is a non-production prototype. It does not connect to a bank, MFS, PSP, payment gateway, or real-money ledger. Do not use it to collect, store, or transfer customer funds. Real-money functionality requires an approved regulated structure, partner contracts, security review, and applicable regulatory permissions.
+## Important limitations
+This app does not hold money, show a real balance, or send/receive funds. Firebase email verification uses a verification link, not a numeric OTP. Enable Email/Password sign-in and the email verification template in Firebase Console for project `veyra-81553`. Configure the authorized domains and review Firebase security settings before public release.
+
+Real-money services require regulated partners, compliance/KYC operations, security and privacy review, and applicable approvals. Do not represent this prototype as a licensed wallet or financial service.
 
 ## Build
-Run `gradle assembleDebug` with JDK 17 and Android SDK installed, or use the included GitHub Actions workflow.
-
-
-## CI verification
-The GitHub Actions workflow installs Android SDK packages explicitly, builds the debug APK, verifies the output file, and uploads it as a workflow artifact.
+GitHub Actions builds a debug APK with JDK 17 and Android SDK 35. The Firebase Android configuration is stored at `app/google-services.json`.
